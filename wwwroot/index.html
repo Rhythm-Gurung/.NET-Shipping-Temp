@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>First Flight Couriers Ltd.</title>
+    <base href="/" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#64748B',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="shipping-mail.styles.css" />
+    <link rel="icon" href="data:,">
+    
+    <!-- Splash Screen Styles -->
+    <style>
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #1e3a5f 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        #splash-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .splash-icon {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .splash-icon svg {
+            width: 70px;
+            height: 70px;
+            color: #1e3a5f;
+        }
+        
+        .splash-title {
+            color: white;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        
+        .splash-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin-bottom: 40px;
+        }
+        
+        .splash-loader {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .splash-loading-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+            </svg>
+        </div>
+        <div class="splash-title">First Flight Couriers Ltd.</div>
+        <div class="splash-subtitle">Courier Sender & Receiver System</div>
+        <div class="splash-loader"></div>
+        <div class="splash-loading-text">Loading application...</div>
+    </div>
+
+    <div class="status-bar-safe-area"></div>
+
+    <div id="app"></div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+
+    <script src="_framework/blazor.webview.js" autostart="false"></script>
+    
+    <script>
+        // Hide splash screen when Blazor is ready
+        Blazor.start().then(function() {
+            setTimeout(function() {
+                var splash = document.getElementById('splash-screen');
+                if (splash) {
+                    splash.classList.add('fade-out');
+                    setTimeout(function() {
+                        splash.remove();
+                    }, 500);
+                }
+            }, 500);
+        });
+    </script>
+    
+    <script>
+        window.printElement = function(elementId) {
+            var element = document.getElementById(elementId);
+            if (element) {
+                var printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Shipping Label</title>
+                        <style>
+                            @media print {
+                                body { margin: 0; padding: 20px; }
+                                @page { size: A4 landscape; margin: 1cm; }
+                                * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                            }
+                            body { font-family: Arial, sans-serif; }
+                            
+                            /* Grid layout */
+                            .grid-cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+                            .grid-cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+                            
+                            /* Black and white styles for print */
+                            .border-2 { border-width: 2px; }
+                            .border { border-width: 1px; }
+                            .border-gray-800, .border-gray-300, .border-green-500 { border-color: #000 !important; }
+                            .rounded-lg { border-radius: 0.5rem; }
+                            .rounded { border-radius: 0.25rem; }
+                            .rounded-full { border-radius: 9999px; }
+                            .overflow-hidden { overflow: hidden; }
+                            
+                            /* Header - black background */
+                            .bg-gray-800 { background-color: #000 !important; }
+                            .text-white { color: #fff !important; }
+                            
+                            /* Remove colored backgrounds */
+                            .bg-white, .bg-green-50, .bg-gray-100 { background-color: #fff !important; }
+                            
+                            /* Labels - black background instead of colored */
+                            .bg-blue-600, .bg-green-600 { background-color: #000 !important; }
+                            
+                            /* All text in black */
+                            .text-gray-800, .text-gray-700, .text-gray-600, .text-gray-500 { color: #000 !important; }
+                            
+                            /* Spacing */
+                            .p-4 { padding: 1rem; }
+                            .p-8 { padding: 2rem; }
+                            .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+                            .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+                            .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+                            .px-4 { padding-left: 1rem; padding-right: 1rem; }
+                            .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+                            .pt-4 { padding-top: 1rem; }
+                            .mt-4 { margin-top: 1rem; }
+                            .mb-3 { margin-bottom: 0.75rem; }
+                            .gap-4 { gap: 1rem; }
+                            .space-x-2 > * + * { margin-left: 0.5rem; }
+                            .space-y-1 > * + * { margin-top: 0.25rem; }
+                            
+                            /* Typography */
+                            .font-bold { font-weight: 700; }
+                            .font-semibold { font-weight: 600; }
+                            .font-medium { font-weight: 500; }
+                            .font-mono { font-family: monospace; }
+                            .text-xs { font-size: 0.75rem; }
+                            .text-sm { font-size: 0.875rem; }
+                            .text-lg { font-size: 1.125rem; }
+                            .text-xl { font-size: 1.25rem; }
+                            .text-right { text-align: right; }
+                            
+                            /* Flexbox */
+                            .flex { display: flex; }
+                            .items-center { align-items: center; }
+                            .justify-between { justify-content: space-between; }
+                            .justify-center { justify-content: center; }
+                            
+                            /* Borders */
+                            .border-t { border-top-width: 1px; border-top-color: #000; }
+                            
+                            /* SVG icons */
+                            svg { width: 1.5rem; height: 1.5rem; }
+                            .w-6 { width: 1.5rem; }
+                            .h-6 { height: 1.5rem; }
+                            
+                            /* Hide elements not needed for print */
+                            .hidden { display: none; }
+                        </style>
+                    </head>
+                    <body>
+                        ${element.innerHTML}
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.onload = function() {
+                    setTimeout(function() {
+                        printWindow.print();
+                    }, 500);
+                };
+            }
+        };
+    </script>
+
+</body>
+
+</html>

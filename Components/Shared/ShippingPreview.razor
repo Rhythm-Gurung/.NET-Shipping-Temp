@@ -1,0 +1,182 @@
+@using ShippingMail.Models
+
+<div class="border-2 border-gray-800 rounded-lg overflow-hidden bg-white text-xs">
+    <!-- Header with Logo, Title, Shipping Method, Tracking -->
+    <div class="bg-gray-800 text-white py-2 px-3 flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+            <span class="font-bold text-sm">SHIPPING LABEL</span>
+        </div>
+        <div class="flex items-center space-x-4">
+            <span class="bg-white text-gray-800 px-2 py-0.5 rounded text-xs font-bold">
+                @(string.IsNullOrEmpty(Entry.ShippingMethod) ? "By Air" : Entry.ShippingMethod)
+            </span>
+            <span class="font-mono text-xs">@(string.IsNullOrEmpty(Entry.TrackingNumber) ? "SM-XXXXXXXX" :
+                                Entry.TrackingNumber)</span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="p-2">
+        <!-- FROM and TO side by side -->
+        <div class="grid grid-cols-2 gap-2 mb-2">
+            <!-- From Section -->
+            <div class="border border-gray-300 rounded p-2">
+                <span
+                    class="bg-gray-800 text-white text-xs font-bold px-1.5 py-0.5 rounded inline-block mb-1">FROM</span>
+                <div class="space-y-0.5">
+                    <p class="font-bold text-gray-800">
+                        @(string.IsNullOrEmpty(Entry.SenderName) ? "Sender Name" : Entry.SenderName)
+                    </p>
+                    @if (!string.IsNullOrEmpty(Entry.SenderCompany))
+                    {
+                        <p class="text-gray-600">@Entry.SenderCompany</p>
+                    }
+                    <p class="text-gray-600">@(string.IsNullOrEmpty(Entry.SenderAddress) ? "Address" :
+                                                Entry.SenderAddress)</p>
+                    <p class="text-gray-600">
+                        @(string.IsNullOrEmpty(Entry.SenderCity) ? "City" : Entry.SenderCity),
+                        @(string.IsNullOrEmpty(Entry.SenderState) ? "State" : Entry.SenderState)
+                        @Entry.SenderZipCode
+                    </p>
+                    <p class="text-gray-600">Tel: @(string.IsNullOrEmpty(Entry.SenderPhone) ? "XXX-XXXX" :
+                                                Entry.SenderPhone)</p>
+                </div>
+            </div>
+
+            <!-- To Section -->
+            <div class="border border-gray-800 rounded p-2 bg-gray-50">
+                <span class="bg-gray-800 text-white text-xs font-bold px-1.5 py-0.5 rounded inline-block mb-1">TO</span>
+                <div class="space-y-0.5">
+                    <p class="font-bold text-gray-800">
+                        @(string.IsNullOrEmpty(Entry.ReceiverName) ? "Receiver Name" : Entry.ReceiverName)
+                    </p>
+                    @if (!string.IsNullOrEmpty(Entry.ReceiverCompany))
+                    {
+                        <p class="text-gray-700">@Entry.ReceiverCompany</p>
+                    }
+                    <p class="text-gray-700">@(string.IsNullOrEmpty(Entry.ReceiverAddress) ? "Address" :
+                                                Entry.ReceiverAddress)</p>
+                    <p class="text-gray-700 font-semibold">
+                        @(string.IsNullOrEmpty(Entry.ReceiverCity) ? "City" : Entry.ReceiverCity),
+                        @(string.IsNullOrEmpty(Entry.ReceiverState) ? "State" : Entry.ReceiverState)
+                        @Entry.ReceiverZipCode
+                    </p>
+                    <p class="text-gray-700">Tel: @(string.IsNullOrEmpty(Entry.ReceiverPhone) ? "XXX-XXXX" :
+                                                Entry.ReceiverPhone)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Package Info & Charge Details Row -->
+        @if (ShowFullDetails)
+        {
+            <div class="grid grid-cols-3 gap-2 border-t border-gray-300 pt-2">
+                <!-- Package Details -->
+                <div class="space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Date:</span>
+                        <span class="font-medium">@Entry.CreatedDate.ToString("MMM dd, yyyy")</span>
+                    </div>
+                    @if (Entry.Weight > 0)
+                    {
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Weight:</span>
+                            <span class="font-medium">@Entry.Weight @Entry.WeightUnit</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Entry.PackageDescription))
+                    {
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Contents:</span>
+                            <span class="font-medium">@Entry.PackageDescription</span>
+                        </div>
+                    }
+                    @if (Entry.ShippingDate.HasValue)
+                    {
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Ship Date:</span>
+                            <span class="font-medium">@Entry.ShippingDate.Value.ToString("MMM dd")</span>
+                        </div>
+                    }
+                </div>
+
+                <!-- Cash Charges -->
+                <div class="border border-gray-300 rounded p-1.5">
+                    <div class="font-bold text-gray-800 mb-1 text-center border-b border-gray-200 pb-1">CASH</div>
+                    <div class="space-y-0.5">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Courier:</span>
+                            <span>@(Entry.CashCourierCharge > 0 ? $"Rs {Entry.CashCourierCharge:N2}" : "")</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Other:</span>
+                            <span>@(Entry.CashOtherCharges > 0 ? $"Rs {Entry.CashOtherCharges:N2}" : "")</span>
+                        </div>
+                        <div class="flex justify-between font-bold border-t border-gray-300 pt-0.5">
+                            <span>Total:</span>
+                            <span>@(Entry.CashTotal > 0 ? $"Rs {Entry.CashTotal:N2}" : "")</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Credit Charges -->
+                <div class="border border-gray-300 rounded p-1.5">
+                    <div class="font-bold text-gray-800 mb-1 text-center border-b border-gray-200 pb-1">CREDIT</div>
+                    <div class="space-y-0.5">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Courier:</span>
+                            <span>@(Entry.CreditCourierCharge > 0 ? $"Rs {Entry.CreditCourierCharge:N2}" : "")</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Other:</span>
+                            <span>@(Entry.CreditOtherCharges > 0 ? $"Rs {Entry.CreditOtherCharges:N2}" : "")</span>
+                        </div>
+                        <div class="flex justify-between font-bold border-t border-gray-300 pt-0.5">
+                            <span>Total:</span>
+                            <span>@(Entry.CreditTotal > 0 ? $"Rs {Entry.CreditTotal:N2}" : "")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tags Section -->
+            @if (Entry.Tags.Count > 0)
+            {
+                <div class="mt-2 pt-1 border-t border-gray-200">
+                    <div class="flex flex-wrap gap-1">
+                        @foreach (var tag in Entry.Tags)
+                        {
+                            <span
+                                class="bg-gray-200 text-gray-800 text-xs font-semibold px-1.5 py-0.5 rounded border border-gray-400">
+                                @tag
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Notes Section -->
+            @if (!string.IsNullOrEmpty(Entry.Notes))
+            {
+                <div class="mt-1 pt-1 border-t border-gray-200">
+                    <span class="text-gray-500">Notes:</span>
+                    <span class="text-gray-700 ml-1">@Entry.Notes</span>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Footer -->
+    <div class="bg-gray-100 py-1 px-2 border-t border-gray-300 flex justify-between items-center text-xs text-gray-500">
+        <span>@DateTime.Now.ToString("MMM dd, yyyy HH:mm")</span>
+        <span>First Flight Couriers Ltd.</span>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public ShippingEntry Entry { get; set; } = new();
+
+    [Parameter]
+    public bool ShowFullDetails { get; set; } = false;
+}
