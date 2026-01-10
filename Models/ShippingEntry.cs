@@ -51,6 +51,9 @@ public class ShippingEntry
     // Tags (shipping labels like Fragile, Handle With Care, etc.)
     public List<string> Tags { get; set; } = new();
 
+    // Custom user-defined tags
+    public List<string> CustomTags { get; set; } = new();
+
     // Predefined available tags
     public static readonly string[] AvailableTags = new[]
     {

@@ -65,7 +65,7 @@ public class PdfService
                 // Logo with white background
                 if (File.Exists(logoPath))
                 {
-                    row.ConstantItem(30).AlignMiddle().Background(QColors.White).Padding(2).Image(logoPath).FitArea();
+                    row.ConstantItem(50).AlignMiddle().Background(QColors.White).Padding(2).Image(logoPath).FitArea();
                     row.ConstantItem(8);
                 }
 
@@ -99,10 +99,10 @@ public class PdfService
                     fromCol.Item().Background(QColors.Black).PaddingVertical(2).PaddingHorizontal(6).Text("FROM")
                         .FontSize(8).Bold().FontColor(QColors.White);
                     fromCol.Item().PaddingTop(6);
-                    fromCol.Item().Text(entry.SenderName).Bold().FontSize(11);
+                    fromCol.Item().Text(entry.SenderName).Bold().FontSize(13);
                     if (!string.IsNullOrEmpty(entry.SenderCompany))
                         fromCol.Item().Text(entry.SenderCompany).FontSize(9);
-                    fromCol.Item().Text(entry.SenderAddress).FontSize(9);
+                    fromCol.Item().Text(entry.SenderAddress).FontSize(11);
                     fromCol.Item().Text($"{entry.SenderCity}, {entry.SenderState} {entry.SenderZipCode}").SemiBold().FontSize(9);
                     fromCol.Item().Text($"Tel: {entry.SenderPhone}").FontSize(9);
                 });
@@ -115,10 +115,10 @@ public class PdfService
                     toCol.Item().Background(QColors.Black).PaddingVertical(2).PaddingHorizontal(6).Text("TO")
                         .FontSize(8).Bold().FontColor(QColors.White);
                     toCol.Item().PaddingTop(6);
-                    toCol.Item().Text(entry.ReceiverName).Bold().FontSize(11);
+                    toCol.Item().Text(entry.ReceiverName).Bold().FontSize(13);
                     if (!string.IsNullOrEmpty(entry.ReceiverCompany))
                         toCol.Item().Text(entry.ReceiverCompany).FontSize(9);
-                    toCol.Item().Text(entry.ReceiverAddress).FontSize(9);
+                    toCol.Item().Text(entry.ReceiverAddress).FontSize(11);
                     toCol.Item().Text($"{entry.ReceiverCity}, {entry.ReceiverState} {entry.ReceiverZipCode}").SemiBold().FontSize(9);
                     toCol.Item().Text($"Tel: {entry.ReceiverPhone}").FontSize(9);
                 });
@@ -238,7 +238,7 @@ public class PdfService
             });
 
             // Tags Section
-            if (entry.Tags.Count > 0)
+            if (entry.Tags.Count > 0 || entry.CustomTags.Count > 0)
             {
                 column.Item().PaddingHorizontal(8).PaddingBottom(3).Column(tagsCol =>
                 {
@@ -249,6 +249,13 @@ public class PdfService
                             tagsRow.AutoItem().PaddingRight(4).Border(1).BorderColor(QColors.Black)
                                 .Background(QColors.Grey.Lighten3).PaddingVertical(2).PaddingHorizontal(6)
                                 .Text(tag).FontSize(7).Bold();
+                        }
+
+                        foreach (var customTag in entry.CustomTags)
+                        {
+                            tagsRow.AutoItem().PaddingRight(4).Border(1).BorderColor(QColors.Black)
+                                .Background(QColors.Grey.Lighten3).PaddingVertical(2).PaddingHorizontal(6)
+                                .Text(customTag).FontSize(7).Bold();
                         }
                     });
                 });

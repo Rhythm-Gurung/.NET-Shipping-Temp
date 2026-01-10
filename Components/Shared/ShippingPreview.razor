@@ -140,7 +140,7 @@
             </div>
 
             <!-- Tags Section -->
-            @if (Entry.Tags.Count > 0)
+            @if (Entry.Tags.Count > 0 || Entry.CustomTags.Count > 0)
             {
                 <div class="mt-2 pt-1 border-t border-gray-200">
                     <div class="flex flex-wrap gap-1">
@@ -149,6 +149,13 @@
                             <span
                                 class="bg-gray-200 text-gray-800 text-xs font-semibold px-1.5 py-0.5 rounded border border-gray-400">
                                 @tag
+                            </span>
+                        }
+                        @foreach (var customTag in Entry.CustomTags)
+                        {
+                            <span
+                                class="bg-gray-200 text-gray-800 text-xs font-semibold px-1.5 py-0.5 rounded border border-gray-400">
+                                @customTag
                             </span>
                         }
                     </div>

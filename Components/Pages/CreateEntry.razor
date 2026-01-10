@@ -276,6 +276,38 @@
                             }
                         </div>
                     </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Custom Tags</label>
+                        <div class="space-y-2">
+                            <div class="flex gap-2">
+                                <input type="text" @bind="customTagInput" @bind:event="oninput"
+                                    @onkeydown="HandleCustomTagKeyDown"
+                                    class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    placeholder="Enter custom tag and press Enter" />
+                                <button type="button" @onclick="AddCustomTag"
+                                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                                    disabled="@string.IsNullOrWhiteSpace(customTagInput)">
+                                    Add
+                                </button>
+                            </div>
+                            @if (entry.CustomTags.Any())
+                            {
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach (var customTag in entry.CustomTags)
+                                    {
+                                        <span
+                                            class="inline-flex items-center gap-1 bg-purple-100 text-purple-800 px-3 py-1.5 text-sm rounded-full border border-purple-300">
+                                            @customTag
+                                            <button type="button" @onclick="() => RemoveCustomTag(customTag)"
+                                                class="text-purple-600 hover:text-purple-900 font-bold ml-1">
+                                                ×
+                                            </button>
+                                        </span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -507,6 +539,34 @@
         else
         {
             entry.Tags.Add(tag);
+        }
+    }
+
+    private string customTagInput = string.Empty;
+
+    private void AddCustomTag()
+    {
+        if (!string.IsNullOrWhiteSpace(customTagInput))
+        {
+            var trimmedTag = customTagInput.Trim();
+            if (!entry.CustomTags.Contains(trimmedTag))
+            {
+                entry.CustomTags.Add(trimmedTag);
+            }
+            customTagInput = string.Empty;
+        }
+    }
+
+    private void RemoveCustomTag(string tag)
+    {
+        entry.CustomTags.Remove(tag);
+    }
+
+    private void HandleCustomTagKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            AddCustomTag();
         }
     }
 }
